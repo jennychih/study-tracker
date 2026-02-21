@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line,
+  LineChart, Line, Cell,
 } from 'recharts'
 
 interface Stats {
@@ -90,7 +90,11 @@ export function Dashboard() {
             <XAxis dataKey="name" />
             <YAxis unit="h" />
             <Tooltip formatter={(v) => [`${v}h`, 'Hours']} />
-            <Bar dataKey="hours" radius={[4, 4, 0, 0]} fill="#6366f1" />
+            <Bar dataKey="hours" radius={[4, 4, 0, 0]}>
+              {barData.map((entry, i) => (
+                <Cell key={i} fill={entry.color} />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
