@@ -2,6 +2,9 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { openDatabase } from './db'
+import { listSubjects, createSubject, deleteSubject } from './ipc/subjects'
+import { listEntries, createEntry, deleteEntry, getStats } from './ipc/entries'
 
 function createWindow(): void {
   // Create the browser window.
@@ -51,6 +54,21 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
+
+  // Initialize database (must be inside app.whenReady so app.getPath works)
+  const db = openDatabase()
+
+  // Register IPC handlers
+  ipcMain.handle('subjects:list', () => listSubjects(db))
+  ipcMain.handle('subjects:create', (_, { name, color }: { name: string; color: string }) =>
+    createSubject(db, name, color)
+  )
+  ipcMain.handle('subjects:delete', (_, { id }: { id: number }) => deleteSubject(db, id))
+
+  ipcMain.handle('entries:list', (_, filter) => listEntries(db, filter))
+  ipcMain.handle('entries:create', (_, input) => createEntry(db, input))
+  ipcMain.handle('entries:delete', (_, { id }: { id: number }) => deleteEntry(db, id))
+  ipcMain.handle('entries:stats', () => getStats(db))
 
   createWindow()
 
