@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Sidebar } from './components/Sidebar'
+import { SubjectManager } from './components/SubjectManager'
 import { Today } from './views/Today'
 import { History } from './views/History'
 import { Dashboard } from './views/Dashboard'
@@ -18,6 +19,7 @@ export default function App() {
         {view === 'history' && <History />}
         {view === 'dashboard' && <Dashboard />}
       </main>
+      {showSettings && <SubjectManager onClose={() => setShowSettings(false)} />}
     </div>
   )
 }
